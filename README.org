@@ -1,68 +1,66 @@
 #+author: conao3
-#+date: <2019-05-25 Sat>
 
-[[https://github.com/conao3/c-compiler.c][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/c-compiler.c.png]]
-[[https://github.com/conao3/c-compiler.c/blob/master/LICENSE][https://img.shields.io/github/license/conao3/c-compiler.c.svg?style=flat-square]]
-[[https://github.com/conao3/c-compiler.c/releases][https://img.shields.io/github/tag/conao3/c-compiler.c.svg?style=flat-square]]
-[[https://travis-ci.org/conao3/c-compiler.c][https://img.shields.io/travis/conao3/c-compiler.c/master.svg?style=flat-square]]
-[[https://app.codacy.com/project/conao3/c-compiler.c/dashboard][https://img.shields.io/codacy/grade/c5ad7a2616fe41f0a8405aba961ba538.svg?logo=codacy&style=flat-square]]
-[[https://www.patreon.com/conao3][https://img.shields.io/badge/patreon-become%20a%20patron-orange.svg?logo=patreon&style=flat-square]]
-[[https://twitter.com/conao_3][https://img.shields.io/badge/twitter-@conao__3-blue.svg?logo=twitter&style=flat-square]]
-[[https://join.slack.com/t/conao3-support/shared_invite/enQtNjUzMDMxODcyMjE1LTA4ZGRmOWYwZWE3NmE5NTkyZjk3M2JhYzU2ZmRkMzdiMDdlYTQ0ODMyM2ExOGY0OTkzMzZiMTNmZjJjY2I5NTM][https://img.shields.io/badge/chat-on_slack-blue.svg?logo=slack&style=flat-square]]
+#+html: <p align="center"><strong>A small C compiler written in C following the compilerbook tutorial</strong></p>
+#+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/cocc.c" alt="License"></a> <a href="https://github.com/conao3/cocc.c/stargazers"><img src="https://img.shields.io/github/stars/conao3/cocc.c?style=flat" alt="GitHub stars"></a></p>
+#+html: <p align="center"><a href="#quick-start">Quick Start</a> | <a href="#usage">Usage</a> | <a href="#testing">Testing</a> | <a href="#license">License</a></p>
+#+html: <h1>cocc.c</h1>
 
-[[./imgs/capture.png]]
+Understanding how a compiler translates expressions into assembly is clearest when the implementation stays small and self-contained. =cocc.c= is a toy C compiler written in C following [[https://www.sigbus.info/compilerbook][compilerbook]] that parses integer =+= and =-= expressions and emits x86-64 assembly.
 
-* Table of Contents
-- [[#description][Description]]
-- [[#install][Install]]
-- [[#usage][Usage]]
-- [[#create-test-case-by-macro][Create test case by macro]]
-- [[#information][Information]]
-  - [[#donation][Donation]]
-  - [[#commynity][Community]]
-  - [[#contribution][Contribution]]
-  - [[#license][License]]
-  - [[#author][Author]]
-  - [[#contributors][Contributors]]
-  - [[#special-thanks][Special Thanks]]
+* Quick Start
 
-* Description
-Toy C-compiler developed while reading [[https://www.sigbus.info/compilerbook][compiler-book]] by [[https://twitter.com/rui314][@rui314]], lld developer.
+Clone the repository and build the =cocc= binary on an x86-64 Linux host with =gcc= and =make=:
 
-* Install
+#+begin_src sh
+git clone https://github.com/conao3/cocc.c.git
+cd cocc.c
+make
+#+end_src
 
 * Usage
 
-* Information
-** Donation
-I love OSS and I am dreaming of working on it as *full-time* job.
+Pass an arithmetic expression to =./cocc= to print x86-64 Intel-syntax assembly to stdout:
 
-*With your support*, I will be able to spend more time at OSS!
+#+begin_src sh
+./cocc '5+20-4'
+#+end_src
 
-[[https://www.patreon.com/conao3][https://c5.patreon.com/external/logo/become_a_patron_button.png]]
+Example output:
 
-** Community
-All feedback and suggestions are welcome!
+#+begin_src asm
+.intel_syntax noprefix
+.globl main
+main:
+  mov rax, 5
+  add rax, 20
+  sub rax, 4
+  ret
+#+end_src
 
-You can use github issues, but you can also use [[https://join.slack.com/t/conao3-support/shared_invite/enQtNjUzMDMxODcyMjE1LTA4ZGRmOWYwZWE3NmE5NTkyZjk3M2JhYzU2ZmRkMzdiMDdlYTQ0ODMyM2ExOGY0OTkzMzZiMTNmZjJjY2I5NTM][Slack]]
-if you want a more casual conversation.
+Assemble and run the generated program to inspect its exit status:
 
-** Contribution
-travis CI test ~c-compiler.c~ with oll Emacs version 22 or above.
+#+begin_src sh
+./cocc '5+20-4' > tmp.s
+gcc -o tmp tmp.s
+./tmp
+echo $?
+# 21
+#+end_src
 
-I think that it is difficult to prepare the environment locally, 
-so I think that it is good to throw PR and test travis for the time being!
+* Testing
 
-Feel free to send PR!
+Run the test suite via =make test=, which executes =./test.sh=, compiles each case with =./cocc=, assembles it with =gcc=, and checks the exit code:
 
-** License
-#+begin_example
-  Affero General Public License Version 3 (AGPLv3)
-  Copyright (c) Naoya Yamashita - https://conao3.com
-  https://github.com/conao3/c-compiler.c/blob/master/LICENSE
-#+end_example
+#+begin_src sh
+make test
+#+end_src
 
-** Author
-- Naoya Yamashita ([[https://github.com/conao3][conao3]])
+* Capabilities
 
-** Contributors
+- Tokenizes and parses integer literals with binary =+= and =-= operators.
+- Emits standalone x86-64 Intel-syntax assembly defining =main=.
+- Includes an automated end-to-end shell test runner (=test.sh=).
+
+* License
+
+AGPL-3.0. See [[file:LICENSE][LICENSE]] for details.
